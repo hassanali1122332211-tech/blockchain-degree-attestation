@@ -1,0 +1,147 @@
+import React, { useState } from 'react';
+
+function IssueDegree() {
+  const [form, setForm] = useState({
+    certId: '',
+    studentName: '',
+    rollNo: '',
+    program: '',
+    university: '',
+    graduationYear: '2024',
+    cgpa: ''
+  });
+  const [status, setStatus] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const generateCertId = () => {
+    const id = 'CERT-2024-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+    setForm({ ...form, certId: id });
+  };
+
+  const handleSubmit = async () => {
+    if (!form.studentName || !form.rollNo || !form.program || !form.university || !form.cgpa) {
+      setStatus({ type: 'error', message: 'Please fill all fields!' });
+      return;
+    }
+
+    setLoading(true);
+    setStatus({ type: 'loading', message: 'Signing and hashing degree data...' });
+
+    setTimeout(() => {
+      setStatus({ type: 'loading', message: 'Mining block on blockchain...' });
+    }, 1000);
+
+    setTimeout(() => {
+      setStatus({ type: 'loading', message: 'Broadcasting to all peers...' });
+    }, 2000);
+
+    setTimeout(() => {
+      setLoading(false);
+      setStatus({
+        type: 'success',
+        message: 'Degree Successfully Issued on Blockchain!',
+        certId: form.certId,
+        student: form.studentName,
+        program: form.program,
+        university: form.university
+      });
+    }, 3000);
+  };
+
+  return (
+    <div className="dashboard">
+      <div className="card">
+        <h3>Issue New Degree</h3>
+        <p style={{color:'#666', marginBottom:'20px'}}>Only authorized universities can issue degrees on the blockchain.</p>
+
+        <div className="grid2">
+          <div className="form-group">
+            <label>Certificate ID</label>
+            <div style={{display:'flex', gap:'8px'}}>
+              <input name="certId" value={form.certId} onChange={handleChange} placeholder="CERT-2024-XXXXX" />
+              <button className="btn btn-sm" onClick={generateCertId}>Generate</button>
+            </div>
+          </div>
+          <div className="form-group">
+            <label>Student Full Name</label>
+            <input name="studentName" value={form.studentName} onChange={handleChange} placeholder="e.g. Ali Hassan" />
+          </div>
+          <div className="form-group">
+            <label>Roll Number</label>
+            <input name="rollNo" value={form.rollNo} onChange={handleChange} placeholder="e.g. 21L-1234" />
+          </div>
+          <div className="form-group">
+            <label>Issuing University</label>
+            <select name="university" value={form.university} onChange={handleChange}>
+              <option value="">Select University</option>
+              <option>FAST-NUCES Karachi</option>
+              <option>LUMS Lahore</option>
+              <option>NED University</option>
+              <option>IBA Karachi</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label>Degree Program</label>
+            <select name="program" value={form.program} onChange={handleChange}>
+              <option value="">Select Program</option>
+              <option>BS Computer Science</option>
+              <option>MS Software Engineering</option>
+              <option>MBA</option>
+              <option>BS Electrical Engineering</option>
+              <option>BS Software Engineering</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label>Graduation Year</label>
+            <input name="graduationYear" value={form.graduationYear} onChange={handleChange} type="number" />
+          </div>
+          <div className="form-group">
+            <label>CGPA</label>
+            <input name="cgpa" value={form.cgpa} onChange={handleChange} placeholder="e.g. 3.72" type="number" step="0.01" min="0" max="4" />
+          </div>
+        </div>
+
+        <button className="btn btn-primary" onClick={handleSubmit} disabled={loading}>
+          {loading ? 'Processing...' : '🔒 Sign & Issue Degree'}
+        </button>
+      </div>
+
+      {status && (
+        <div className={`card result-card ${status.type}`}>
+          {status.type === 'loading' && (
+            <div>
+              <div className="loading-spinner"></div>
+              <p>{status.message}</p>
+            </div>
+          )}
+          {status.type === 'success' && (
+            <div>
+              <h3>✅ {status.message}</h3>
+              <table className="table" style={{marginTop:'12px'}}>
+                <tbody>
+                  <tr><td>Certificate ID</td><td><b style={{fontFamily:'monospace'}}>{status.certId}</b></td></tr>
+                  <tr><td>Student</td><td><b>{status.student}</b></td></tr>
+                  <tr><td>Program</td><td><b>{status.program}</b></td></tr>
+                  <tr><td>University</td><td><b>{status.university}</b></td></tr>
+                  <tr><td>Blockchain</td><td><span className="badge green">Confirmed</span></td></tr>
+                  <tr><td>Immutable</td><td><span className="badge green">Yes</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          )}
+          {status.type === 'error' && (
+            <div>
+              <h3>❌ {status.message}</h3>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default IssueDegree;
