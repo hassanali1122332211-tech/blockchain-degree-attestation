@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Dashboard from './components/Dashboard';
 import IssueDegree from './components/IssueDegree';
 import VerifyDegree from './components/VerifyDegree';
@@ -12,8 +12,7 @@ function App() {
     <div className="app">
       <header className="header">
         <div className="logo">
-          <span className="logo-icon">⛓️</span>
-          <span>BlockAttest — Degree Verification System</span>
+          ⛓️ BlockAttest — Degree Verification System
         </div>
         <div className="network-status">
           <span className="dot"></span> Private Blockchain Active

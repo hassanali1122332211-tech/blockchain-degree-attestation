@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
-const AUDIT_LOGS = [
+const DEFAULT_LOGS = [
   { id: 1, timestamp: "2024-06-01 10:00:01", action: "NETWORK_SETUP", actor: "HEC Pakistan (Regulator)", details: "Private blockchain network initialized", status: "SUCCESS" },
   { id: 2, timestamp: "2024-06-01 10:00:02", action: "ROLE_ASSIGNED", actor: "HEC Pakistan (Regulator)", details: "FAST-NUCES Karachi assigned UNIVERSITY role", status: "SUCCESS" },
   { id: 3, timestamp: "2024-06-01 10:00:03", action: "ROLE_ASSIGNED", actor: "HEC Pakistan (Regulator)", details: "LUMS Lahore assigned UNIVERSITY role", status: "SUCCESS" },
@@ -29,14 +29,20 @@ const ACTION_COLORS = {
 
 function AuditLogs() {
   const [filter, setFilter] = useState('ALL');
+  const [allLogs, setAllLogs] = useState([]);
 
-  const filtered = filter === 'ALL' ? AUDIT_LOGS : AUDIT_LOGS.filter(l => l.action === filter);
+  useEffect(() => {
+    const savedLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+    setAllLogs([...DEFAULT_LOGS, ...savedLogs]);
+  }, []);
+
+  const filtered = filter === 'ALL' ? allLogs : allLogs.filter(l => l.action === filter);
 
   const counts = {
-    issued: AUDIT_LOGS.filter(l => l.action === 'DEGREE_ISSUED').length,
-    verified: AUDIT_LOGS.filter(l => l.action === 'DEGREE_VERIFIED').length,
-    fraud: AUDIT_LOGS.filter(l => l.action === 'FRAUD_DETECTED').length,
-    blocked: AUDIT_LOGS.filter(l => l.action === 'UNAUTHORIZED_ACCESS').length,
+    issued: allLogs.filter(l => l.action === 'DEGREE_ISSUED').length,
+    verified: allLogs.filter(l => l.action === 'DEGREE_VERIFIED').length,
+    fraud: allLogs.filter(l => l.action === 'FRAUD_DETECTED').length,
+    blocked: allLogs.filter(l => l.action === 'UNAUTHORIZED_ACCESS').length,
   };
 
   return (
@@ -62,7 +68,7 @@ function AuditLogs() {
 
       <div className="card">
         <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'16px'}}>
-          <h3>Blockchain Transaction Logs</h3>
+          <h3>Blockchain Transaction Logs ({allLogs.length} total)</h3>
           <select value={filter} onChange={(e) => setFilter(e.target.value)} style={{padding:'6px 10px', borderRadius:'6px', border:'1px solid #ddd'}}>
             <option value="ALL">All Events</option>
             <option value="DEGREE_ISSUED">Degree Issued</option>
@@ -85,9 +91,9 @@ function AuditLogs() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((log) => (
-              <tr key={log.id}>
-                <td style={{fontFamily:'monospace', fontSize:'12px'}}>{log.id}</td>
+            {filtered.map((log, i) => (
+              <tr key={i}>
+                <td style={{fontFamily:'monospace', fontSize:'12px'}}>{i + 1}</td>
                 <td style={{fontSize:'12px'}}>{log.timestamp}</td>
                 <td><span className={`badge ${ACTION_COLORS[log.action] || 'gray'}`} style={{fontSize:'10px'}}>{log.action}</span></td>
                 <td style={{fontSize:'12px'}}>{log.actor}</td>

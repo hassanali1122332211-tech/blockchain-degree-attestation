@@ -35,7 +35,6 @@ function IssueDegree() {
     setTimeout(() => setStatus({ type: 'loading', message: 'Broadcasting to all peers...' }), 2000);
 
     setTimeout(() => {
-      // Save to localStorage
       const existing = JSON.parse(localStorage.getItem('degrees') || '[]');
       const newDegree = {
         certId: form.certId,
@@ -51,7 +50,6 @@ function IssueDegree() {
       existing.push(newDegree);
       localStorage.setItem('degrees', JSON.stringify(existing));
 
-      // Save to audit logs
       const logs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
       logs.push({
         id: Date.now(),
@@ -73,7 +71,6 @@ function IssueDegree() {
         university: form.university
       });
 
-      // Reset form
       setForm({ certId: '', studentName: '', rollNo: '', program: '', university: '', graduationYear: '2024', cgpa: '' });
     }, 3000);
   };
@@ -82,7 +79,7 @@ function IssueDegree() {
     <div className="dashboard">
       <div className="card">
         <h3>Issue New Degree</h3>
-        <p style={{color:'#666', marginBottom:'20px'}}>Only authorized universities can issue degrees on the blockchain.</p>
+        <p style={{color:'#4a6fa5', marginBottom:'20px', fontSize:'13px'}}>Only authorized universities can issue degrees on the blockchain.</p>
 
         <div className="grid2">
           <div className="form-group">
@@ -94,7 +91,7 @@ function IssueDegree() {
           </div>
           <div className="form-group">
             <label>Student Full Name</label>
-            <input name="studentName" value={form.studentName} onChange={handleChange} placeholder="e.g. Ali Hassan" />
+            <input name="studentName" value={form.studentName} onChange={handleChange} placeholder="e.g. Zohaib Hassan" />
           </div>
           <div className="form-group">
             <label>Roll Number</label>
@@ -104,10 +101,15 @@ function IssueDegree() {
             <label>Issuing University</label>
             <select name="university" value={form.university} onChange={handleChange}>
               <option value="">Select University</option>
+              <option>Iqra University Karachi</option>
               <option>FAST-NUCES Karachi</option>
               <option>LUMS Lahore</option>
-              <option>NED University</option>
+              <option>NED University Karachi</option>
               <option>IBA Karachi</option>
+              <option>UET Lahore</option>
+              <option>COMSATS University</option>
+              <option>Bahria University</option>
+              <option>Karachi University</option>
             </select>
           </div>
           <div className="form-group">
@@ -115,10 +117,13 @@ function IssueDegree() {
             <select name="program" value={form.program} onChange={handleChange}>
               <option value="">Select Program</option>
               <option>BS Computer Science</option>
+              <option>BS Cyber Security</option>
               <option>MS Software Engineering</option>
+              <option>BS Software Engineering</option>
               <option>MBA</option>
               <option>BS Electrical Engineering</option>
-              <option>BS Software Engineering</option>
+              <option>BS Data Science</option>
+              <option>MS Cyber Security</option>
             </select>
           </div>
           <div className="form-group">
@@ -141,7 +146,7 @@ function IssueDegree() {
           {status.type === 'loading' && (
             <div style={{textAlign:'center', padding:'20px'}}>
               <div className="loading-spinner"></div>
-              <p style={{marginTop:'10px'}}>{status.message}</p>
+              <p style={{marginTop:'10px', color:'#4a6fa5'}}>{status.message}</p>
             </div>
           )}
           {status.type === 'success' && (
@@ -149,7 +154,7 @@ function IssueDegree() {
               <h3>✅ {status.message}</h3>
               <table className="table" style={{marginTop:'12px'}}>
                 <tbody>
-                  <tr><td>Certificate ID</td><td><b style={{fontFamily:'monospace'}}>{status.certId}</b></td></tr>
+                  <tr><td>Certificate ID</td><td><b style={{fontFamily:'monospace', color:'#00ff9d'}}>{status.certId}</b></td></tr>
                   <tr><td>Student</td><td><b>{status.student}</b></td></tr>
                   <tr><td>Program</td><td><b>{status.program}</b></td></tr>
                   <tr><td>University</td><td><b>{status.university}</b></td></tr>
@@ -159,7 +164,7 @@ function IssueDegree() {
               </table>
             </div>
           )}
-          {status.type === 'error' && <h3>❌ {status.message}</h3>}
+          {status.type === 'error' && <h3 style={{color:'#ff4444'}}>❌ {status.message}</h3>}
         </div>
       )}
     </div>
