@@ -22,8 +22,8 @@ function IssueDegree() {
     setForm({ ...form, certId: id });
   };
 
-  const handleSubmit = async () => {
-    if (!form.studentName || !form.rollNo || !form.program || !form.university || !form.cgpa) {
+  const handleSubmit = () => {
+    if (!form.studentName || !form.rollNo || !form.program || !form.university || !form.cgpa || !form.certId) {
       setStatus({ type: 'error', message: 'Please fill all fields!' });
       return;
     }
@@ -31,15 +31,38 @@ function IssueDegree() {
     setLoading(true);
     setStatus({ type: 'loading', message: 'Signing and hashing degree data...' });
 
-    setTimeout(() => {
-      setStatus({ type: 'loading', message: 'Mining block on blockchain...' });
-    }, 1000);
+    setTimeout(() => setStatus({ type: 'loading', message: 'Mining block on blockchain...' }), 1000);
+    setTimeout(() => setStatus({ type: 'loading', message: 'Broadcasting to all peers...' }), 2000);
 
     setTimeout(() => {
-      setStatus({ type: 'loading', message: 'Broadcasting to all peers...' });
-    }, 2000);
+      // Save to localStorage
+      const existing = JSON.parse(localStorage.getItem('degrees') || '[]');
+      const newDegree = {
+        certId: form.certId,
+        student: form.studentName,
+        rollNo: form.rollNo,
+        program: form.program,
+        university: form.university,
+        cgpa: form.cgpa,
+        year: form.graduationYear,
+        status: 'VALID',
+        issuedAt: new Date().toLocaleString()
+      };
+      existing.push(newDegree);
+      localStorage.setItem('degrees', JSON.stringify(existing));
 
-    setTimeout(() => {
+      // Save to audit logs
+      const logs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+      logs.push({
+        id: Date.now(),
+        timestamp: new Date().toLocaleString(),
+        action: 'DEGREE_ISSUED',
+        actor: form.university,
+        details: `${form.certId} | ${form.studentName} | ${form.program}`,
+        status: 'SUCCESS'
+      });
+      localStorage.setItem('auditLogs', JSON.stringify(logs));
+
       setLoading(false);
       setStatus({
         type: 'success',
@@ -49,6 +72,9 @@ function IssueDegree() {
         program: form.program,
         university: form.university
       });
+
+      // Reset form
+      setForm({ certId: '', studentName: '', rollNo: '', program: '', university: '', graduationYear: '2024', cgpa: '' });
     }, 3000);
   };
 
@@ -113,9 +139,9 @@ function IssueDegree() {
       {status && (
         <div className={`card result-card ${status.type}`}>
           {status.type === 'loading' && (
-            <div>
+            <div style={{textAlign:'center', padding:'20px'}}>
               <div className="loading-spinner"></div>
-              <p>{status.message}</p>
+              <p style={{marginTop:'10px'}}>{status.message}</p>
             </div>
           )}
           {status.type === 'success' && (
@@ -133,11 +159,7 @@ function IssueDegree() {
               </table>
             </div>
           )}
-          {status.type === 'error' && (
-            <div>
-              <h3>❌ {status.message}</h3>
-            </div>
-          )}
+          {status.type === 'error' && <h3>❌ {status.message}</h3>}
         </div>
       )}
     </div>
